@@ -43,66 +43,68 @@ st.set_page_config(
 )
 
 # ---------------------------------------------------------------------------
-# Styling
-# Dark palette: blue-black page (#12171C), raised surfaces (#1A2128),
-# soft ink (#E6EAEE), pale-blue accent (#8DB2EA), and highlighter yellow
-# (#FFE27A) reserved for anything that points back to a source page.
+# Styling  (ChatGPT / gpt-oss style: flat dark grey, plain answers,
+# right-aligned question bubbles). The chat input box keeps its original look.
 # ---------------------------------------------------------------------------
 STYLES = """
 <style>
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
 
 :root {
   color-scheme: dark;
-  --bg: #12171C;
-  --surface: #1A2128;
-  --surface-2: #202931;
-  --ink: #E6EAEE;
-  --muted: #98A5B1;
-  --line: #2B353E;
-  --accent: #8DB2EA;
+  --bg: #212121;
+  --surface: #262626;
+  --surface-2: #2F2F2F;
+  --ink: #ECECEC;
+  --muted: #B4B4B4;
+  --faint: #8E8E8E;
+  --line: #3A3A3A;
+  --accent: #5AA0FF;
   --mark: #FFE27A;
   --on-mark: #16202A;
 }
 
 html, body, .stApp, [data-testid="stAppViewContainer"] {
-  font-family: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
   color: var(--ink);
 }
 .stApp { background: var(--bg); }
 [data-testid="stHeader"] { background: transparent; }
 #MainMenu, footer { visibility: hidden; }
+[data-testid="stBottom"] > div { background: var(--bg); }
 
 .block-container {
   max-width: 820px;
-  padding-top: 2.5rem;
+  padding-top: 2rem;
   padding-bottom: 7rem;
 }
 
 /* Header */
 .app-title {
-  font-family: 'Newsreader', Georgia, serif;
   font-weight: 600;
-  font-size: 2.6rem;
-  line-height: 1.1;
+  font-size: 2rem;
+  line-height: 1.15;
   letter-spacing: -0.02em;
   margin: 0 0 .4rem 0;
 }
 .app-sub {
   color: var(--muted);
-  font-size: 1.02rem;
+  font-size: 1rem;
   line-height: 1.55;
   max-width: 34rem;
-  margin: 0 0 1.6rem 0;
+  margin: 0 0 1.4rem 0;
 }
 
-/* Sections */
-.section-title {
-  font-family: 'Newsreader', Georgia, serif;
+/* Hero: greeting + suggestions */
+.hero { padding-top: 7vh; }
+.hero h2 {
+  font-size: 1.75rem;
   font-weight: 600;
-  font-size: 1.5rem;
+  line-height: 1.25;
   letter-spacing: -0.01em;
-  margin: 2rem 0 .6rem 0;
+  margin: 0 0 1.2rem 0;
+  padding: 0;
+  color: var(--ink);
 }
 
 /* Expander (upload) */
@@ -116,7 +118,7 @@ html, body, .stApp, [data-testid="stAppViewContainer"] {
 /* File uploader drop zone */
 [data-testid="stFileUploaderDropzone"] {
   background: var(--surface-2);
-  border: 1.5px dashed #4B6485;
+  border: 1.5px dashed #555;
   border-radius: 10px;
 }
 [data-testid="stFileUploaderDropzone"]:hover { border-color: var(--accent); }
@@ -131,70 +133,95 @@ html, body, .stApp, [data-testid="stAppViewContainer"] {
 .stButton > button:hover { border-color: var(--accent); color: var(--accent); }
 .stButton > button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-/* Chat */
+/* Suggestions: plain rows with an icon, no boxes */
+[class*="st-key-starter_"] button {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  background: transparent;
+  color: var(--muted);
+  border: none;
+  border-radius: 10px;
+  padding: .7rem .5rem;
+  font-size: 1.05rem;
+  font-weight: 400;
+  gap: .8rem;
+}
+[class*="st-key-starter_"] { width: 100%; }
+[class*="st-key-starter_"] button {
+  justify-content: flex-start !important;
+}
+[class*="st-key-starter_"] button > div,
+[class*="st-key-starter_"] button [data-testid="stMarkdownContainer"],
+[class*="st-key-starter_"] button p {
+  justify-content: flex-start !important;
+  text-align: left !important;
+  margin: 0;
+}
+[class*="st-key-starter_"] button:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+  border: none;
+}
+
+/* Chat: no avatars; question = right-aligned bubble; answer = plain text */
+[data-testid="stChatMessageAvatarUser"],
+[data-testid="stChatMessageAvatarAssistant"] { display: none; }
 [data-testid="stChatMessage"] {
   background: transparent;
   border: none;
-  padding: .7rem 0;
+  padding: .5rem 0;
+  gap: 0;
+}
+[data-testid="stChatMessage"] p,
+[data-testid="stChatMessage"] li {
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--ink);
 }
 [data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: .8rem 1rem;
-  margin-top: 1.2rem;
+  background: var(--surface-2);
+  border-radius: 18px;
+  padding: .7rem 1.1rem;
+  margin: 1.2rem 0 .4rem auto;
+  width: fit-content;
+  max-width: 80%;
 }
-[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarAssistant"]) {
-  border-left: 3px solid var(--accent);
-  padding-left: 1rem;
-  border-radius: 0;
-}
-[data-testid="stChatMessage"] p { line-height: 1.65; }
 [data-testid="stChatInput"] { border-radius: 12px; }
 
-/* Source chips */
-.chips { display: flex; flex-wrap: wrap; gap: .4rem; margin: .8rem 0 .2rem 0; }
-.chip {
+/* Sources: one chip per document with its pages */
+.cites { margin-top: .9rem; padding-top: .8rem; border-top: 1px solid var(--line); }
+.cites .label { color: var(--faint); font-size: .82rem; margin-bottom: .4rem; }
+.cite {
   display: inline-flex;
   align-items: baseline;
   gap: .45rem;
-  max-width: 100%;
-  padding: .2rem .65rem;
-  border: 1px solid var(--line);
+  margin: 0 .4rem .4rem 0;
+  padding: .25rem .7rem;
+  background: var(--surface-2);
   border-radius: 999px;
-  background: var(--surface);
-  font-size: .82rem;
-  color: var(--muted);
+  font-size: .84rem;
 }
-.chip b {
-  background: var(--mark);
-  padding: 0 .35rem;
-  border-radius: 4px;
-  color: var(--on-mark);
-  font-weight: 600;
-  white-space: nowrap;
-}
-.chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cite .file { font-weight: 500; word-break: break-all; }
+.cite .pages { color: var(--muted); }
 
-/* Retrieved passages */
-.passage {
-  border-left: 3px solid var(--mark);
-  padding: .1rem 0 .1rem .9rem;
-  margin: 1rem 0;
+/* Retrieved excerpts */
+[data-testid="stChatMessage"] [data-testid="stExpander"] {
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 12px;
 }
-.passage-head {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  font-size: .82rem;
-  color: var(--muted);
-  margin-bottom: .3rem;
-}
-.passage-head b { color: var(--ink); font-weight: 600; }
-.passage-text {
-  font-family: 'Newsreader', Georgia, serif;
-  font-size: 1.04rem;
+[data-testid="stChatMessage"] [data-testid="stExpander"] summary,
+[data-testid="stChatMessage"] [data-testid="stExpander"] summary p { color: var(--muted); }
+.evidence-head { font-weight: 600; font-size: .92rem; margin-top: .4rem; }
+.evidence-meta { color: var(--faint); font-size: .8rem; margin-bottom: .3rem; }
+.evidence-text {
+  font-size: .92rem;
   line-height: 1.65;
+  color: var(--muted);
+  padding: .5rem .9rem;
+  border-left: 3px solid var(--line);
+  margin-bottom: 1rem;
 }
 
 /* Empty state */
@@ -209,15 +236,10 @@ html, body, .stApp, [data-testid="stAppViewContainer"] {
 
 /* Sidebar */
 [data-testid="stSidebar"] {
-  background: var(--surface);
+  background: #1A1A1A;
   border-right: 1px solid var(--line);
 }
-.side-title {
-  font-family: 'Newsreader', Georgia, serif;
-  font-weight: 600;
-  font-size: 1.3rem;
-  margin: 0 0 .2rem 0;
-}
+.side-title { font-weight: 600; font-size: 1.2rem; margin: 0 0 .2rem 0; }
 .side-stats { color: var(--muted); font-size: .85rem; margin-bottom: 1rem; }
 .doc-name {
   font-size: .9rem;
@@ -228,78 +250,15 @@ html, body, .stApp, [data-testid="stAppViewContainer"] {
 }
 .doc-meta { font-size: .78rem; color: var(--muted); }
 
+.stSpinner, .stSpinner p { color: var(--muted); }
+
+@media (max-width: 640px) {
+  .hero { padding-top: 4vh; }
+  .hero h2 { font-size: 1.45rem; }
+  .app-title { font-size: 1.7rem; }
+}
 @media (prefers-reduced-motion: reduce) {
   .stButton > button { transition: none; }
-}
-
-/* ---- Message style: teal question bubble, bordered answer panel ---- */
-:root {
-  --teal: #4CC2B8;
-  --teal-deep: #0E6A6B;
-  --teal-soft: #17383A;
-}
-[data-testid="stChatMessage"] {
-  background: transparent;
-  padding: .6rem 0;
-  gap: .9rem;
-}
-[data-testid="stChatMessage"] p,
-[data-testid="stChatMessage"] li {
-  font-size: 1rem;
-  line-height: 1.7;
-}
-[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) {
-  background: var(--teal-deep);
-  border: none;
-  color: #fff;
-  border-radius: 8px;
-  padding: .8rem 1.1rem;
-  margin-top: 1.4rem;
-}
-[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) p {
-  color: #fff;
-  font-weight: 500;
-}
-[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarAssistant"]) {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-left: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 1.1rem 1.3rem;
-}
-
-/* Sources: one chip per document with its pages */
-.cites { margin-top: .9rem; padding-top: .8rem; border-top: 1px solid var(--line); }
-.cites .label { color: var(--muted); font-size: .82rem; margin-bottom: .4rem; }
-.cite {
-  display: inline-flex;
-  align-items: baseline;
-  gap: .45rem;
-  margin: 0 .4rem .4rem 0;
-  padding: .25rem .65rem;
-  background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  font-size: .84rem;
-}
-.cite .file { font-weight: 600; word-break: break-all; }
-.cite .pages { color: var(--teal); font-weight: 500; }
-
-/* Retrieved excerpts */
-.evidence-head { font-weight: 600; font-size: .92rem; margin-top: .4rem; }
-.evidence-meta { color: var(--muted); font-size: .8rem; margin-bottom: .3rem; }
-.evidence-text {
-  font-family: 'Newsreader', Georgia, serif;
-  font-size: .95rem;
-  line-height: 1.65;
-  padding: .6rem .9rem;
-  border-left: 3px solid var(--teal-soft);
-  margin-bottom: 1rem;
-}
-[data-testid="stChatMessage"] [data-testid="stExpander"] {
-  background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: 6px;
 }
 </style>
 """
@@ -309,9 +268,9 @@ st.markdown(STYLES, unsafe_allow_html=True)
 # Helpers
 # ---------------------------------------------------------------------------
 STARTER_QUESTIONS = [
-    "Summarize the main points of these documents.",
-    "What key dates, numbers, or names are mentioned?",
-    "Are there any risks, obligations, or open issues?",
+    ("lightbulb", "Summarize the main points of these documents."),
+    ("edit", "What key dates, numbers, or names are mentioned?"),
+    ("notes", "Are there any risks, obligations, or open issues?"),
 ]
 
 
@@ -552,8 +511,6 @@ with st.sidebar:
 if chunk_count > 0:
     warm_up()
 
-st.markdown('<h2 class="section-title">Ask a question</h2>', unsafe_allow_html=True)
-
 if "messages" not in st.session_state:
     st.session_state.messages = []
 
@@ -571,15 +528,27 @@ for message in st.session_state.messages:
 
 if chunk_count == 0:
     st.markdown(
+        '<div class="hero"><h2>I\u2019m your document assistant\u2014how can I help?</h2></div>',
+        unsafe_allow_html=True,
+    )
+    st.markdown(
         '<div class="empty">Add a PDF above, then ask your first question here. '
         "Answers include page citations so you can check them against the "
         "source.</div>",
         unsafe_allow_html=True,
     )
 elif not st.session_state.messages and not question:
-    st.caption("Try one of these:")
-    for index, starter in enumerate(STARTER_QUESTIONS):
-        if st.button(starter, key=f"starter_{index}", use_container_width=True):
+    st.markdown(
+        '<div class="hero"><h2>I\u2019m your document assistant\u2014how can I help?</h2></div>',
+        unsafe_allow_html=True,
+    )
+    for index, (icon, starter) in enumerate(STARTER_QUESTIONS):
+        if st.button(
+            starter,
+            key=f"starter_{index}",
+            icon=f":material/{icon}:",
+            use_container_width=True,
+        ):
             st.session_state["pending_question"] = starter
             st.rerun()
 
