@@ -1,11 +1,11 @@
 """RAG pipeline: retrieval, prompt construction, and answer generation.
 
-Answer generation runs on Cloudflare Workers AI (gpt-oss-120b by default).
+Answer generation runs on Cloudflare Workers AI (gpt-oss-20b by default).
 Set these in your .env file:
 
     CF_ACCOUNT_ID=your_account_id
     CF_API_TOKEN=your_api_token
-    CF_MODEL=@cf/openai/gpt-oss-120b
+    CF_LLM_MODEL=@cf/openai/gpt-oss-20b
     MAX_COSINE_DISTANCE=0.80
     CF_MAX_TOKENS=4096
 
@@ -18,7 +18,7 @@ import os
 import requests
 from dotenv import load_dotenv
 
-from vector_store import search_chunks
+from vector_store import search_chunks   
 
 # Load .env before reading CF_* / MAX_COSINE_DISTANCE below.
 load_dotenv()
@@ -27,7 +27,7 @@ load_dotenv()
 # --- Cloudflare Workers AI backend ------------------------------------------
 CF_ACCOUNT_ID = os.getenv("CF_ACCOUNT_ID")
 CF_API_TOKEN = os.getenv("CF_API_TOKEN")
-CF_MODEL = os.getenv("CF_MODEL", "@cf/openai/gpt-oss-120b")
+CF_LLM_MODEL = os.getenv("CF_LLM_MODEL", "@cf/openai/gpt-oss-20b")
 CF_API_BASE_URL = (
     f"https://api.cloudflare.com/client/v4/accounts/{CF_ACCOUNT_ID}/ai/run/"
 )
@@ -208,7 +208,7 @@ def _generate(messages) -> str:
 
     try:
         response = requests.post(
-            f"{CF_API_BASE_URL}{CF_MODEL}",
+            f"{CF_API_BASE_URL}{CF_LLM_MODEL}",
             headers={"Authorization": f"Bearer {CF_API_TOKEN}"},
             json=payload,
             timeout=180,

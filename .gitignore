@@ -7,5 +7,5 @@ __pycache__/
 .venv/
 
 # Vector store data (keep the folder placeholder)
-# data/chroma/*
-# !data/chroma/.gitkeep
+data/chroma/*
+!data/chroma/.gitkeep

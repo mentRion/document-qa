@@ -27,10 +27,12 @@ load_dotenv(ENV_PATH)
 from pdf_processor import extract_pages, chunk_pages
 from vector_store import (
     add_chunks,
-    collection,
     clear_collection,
     delete_document,
     list_documents,
+    collection,
+    search_chunks,
+    
 )
 
 st.set_page_config(
