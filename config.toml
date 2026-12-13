@@ -1,0 +1,11 @@
+# Save as .streamlit/config.toml in your project root.
+[theme]
+base = "light"
+primaryColor = "#24477A"
+backgroundColor = "#F1F3F4"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#16202A"
+font = "sans serif"
+
+[client]
+toolbarMode = "minimal"
