@@ -11,19 +11,24 @@ passages with page citations.
 The code uses only the packages listed in `requirements.txt` and the
 Python standard library. `requirements.txt` is unchanged.
 
-## Project layout
+## Project layout (Streamlit template structure)
 
 ```
-app.py                  Streamlit entry point (page config + navigation)
-ui.py                   shared styles, citation helpers, library sidebar
+app.py                    Streamlit entry point (page config + navigation)
+.streamlit/config.toml    Streamlit theme and client settings
 pages/
-  chat.py               ask questions about indexed PDFs
-  upload.py             upload PDFs and manage the library
-.streamlit/config.toml  Streamlit theme and client settings
-rag.py                  retrieval + prompt + Cloudflare answer generation
-vector_store.py         Cloudflare embeddings + local JSON store
-pdf_processor.py        PDF text extraction and chunking
-requirements.txt        project dependencies (unchanged)
+  chat.py                 ask questions about indexed PDFs
+  upload.py               upload PDFs and manage the library
+components/
+  styles.py               dark theme CSS
+  citations.py            source chips and retrieved excerpts
+  sidebar.py              library sidebar + flash toast
+utils/
+  helpers.py              starter questions, retry helper, warm up
+rag.py                    retrieval + prompt + Cloudflare answer generation
+vector_store.py           Cloudflare embeddings + local JSON store
+pdf_processor.py          PDF text extraction and chunking
+requirements.txt          project dependencies (unchanged)
 ```
 
 ## Run locally

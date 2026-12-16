@@ -1,12 +1,12 @@
 """Upload page: add PDFs and manage the document library."""
 import streamlit as st
 
-import ui
+from components.sidebar import render_library_sidebar, show_flash
 from pdf_processor import chunk_pages, extract_pages
 from vector_store import add_chunks
 
-ui.show_flash()
-documents, chunk_count = ui.render_library_sidebar(key_prefix="upload_page")
+show_flash()
+documents, chunk_count = render_library_sidebar(key_prefix="upload_page")
 
 st.markdown(
     '<h1 class="app-title">Upload PDFs</h1>'

@@ -1,11 +1,12 @@
 """Chat page: ask questions about indexed PDFs."""
 import streamlit as st
 
-import ui
+from components.citations import render_sources_and_evidence
+from components.sidebar import render_library_sidebar, show_flash
+from utils.helpers import STARTER_QUESTIONS, ask_with_retry, warm_up
 
-
-ui.show_flash()
-documents, chunk_count = ui.render_library_sidebar(show_clear_conversation=True)
+show_flash()
+documents, chunk_count = render_library_sidebar(show_clear_conversation=True)
 
 st.markdown(
     '<h1 class="app-title">Document Q&amp;A</h1>'
@@ -15,7 +16,7 @@ st.markdown(
 )
 
 if chunk_count > 0:
-    ui.warm_up()
+    warm_up()
 
 if "messages" not in st.session_state:
     st.session_state.messages = []
@@ -32,7 +33,7 @@ if not question:
 for message in st.session_state.messages:
     with st.chat_message(message["role"]):
         st.markdown(message["content"])
-        ui.render_sources_and_evidence(message)
+        render_sources_and_evidence(message)
 
 if chunk_count == 0:
     st.markdown(
@@ -51,7 +52,7 @@ elif not st.session_state.messages and not question:
         '<div class="hero"><h2>I\u2019m your document assistant\u2014how can I help?</h2></div>',
         unsafe_allow_html=True,
     )
-    for index, (icon, starter) in enumerate(ui.STARTER_QUESTIONS):
+    for index, (icon, starter) in enumerate(STARTER_QUESTIONS):
         if st.button(
             starter,
             key=f"starter_{index}",
@@ -70,7 +71,7 @@ if question:
     with st.chat_message("assistant"):
         try:
             with st.spinner("Reading the relevant pages…"):
-                result = ui.ask_with_retry(question)
+                result = ask_with_retry(question)
         except Exception as exc:
             result = {
                 "answer": (
@@ -82,7 +83,7 @@ if question:
             }
 
         st.markdown(result["answer"])
-        ui.render_sources_and_evidence(result)
+        render_sources_and_evidence(result)
 
     st.session_state.messages.append({
         "role": "assistant",
