@@ -6,6 +6,10 @@ __pycache__/
 *.py[cod]
 .venv/
 
-# Vector store data (keep the folder placeholder)
+# Local data (vector store, old Chroma index)
+data/store.json
 data/chroma/*
 !data/chroma/.gitkeep
+
+# Vercel
+.vercel/

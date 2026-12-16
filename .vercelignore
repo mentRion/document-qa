@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+data/
+citations/
+document_qa.zip
+document-qa-step-by-step-guide.md
+.devcontainer/
+.freebuff/
+.git/

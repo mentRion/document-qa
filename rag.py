@@ -9,13 +9,14 @@ Set these in your .env file:
     MAX_COSINE_DISTANCE=0.80
     CF_MAX_TOKENS=4096
 
-Embeddings are local (sentence-transformers, vector_store.py). The
+Embeddings run on Cloudflare Workers AI too (vector_store.py). The
 retrieved excerpts are the only document content the model ever sees.
 """
 import json
 import os
+import urllib.error
+import urllib.request
 
-import requests
 from dotenv import load_dotenv
 
 from vector_store import search_chunks   
@@ -206,27 +207,36 @@ def _generate(messages) -> str:
     if CF_REASONING_EFFORT:
         payload["reasoning"] = {"effort": CF_REASONING_EFFORT}
 
+    request = urllib.request.Request(
+        f"{CF_API_BASE_URL}{CF_LLM_MODEL}",
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "Authorization": f"Bearer {CF_API_TOKEN}",
+            "Content-Type": "application/json",
+        },
+        method="POST",
+    )
     try:
-        response = requests.post(
-            f"{CF_API_BASE_URL}{CF_LLM_MODEL}",
-            headers={"Authorization": f"Bearer {CF_API_TOKEN}"},
-            json=payload,
-            timeout=180,
-        )
-    except requests.RequestException as exc:
+        with urllib.request.urlopen(request, timeout=180) as response:
+            status = response.status
+            raw = response.read()
+    except urllib.error.HTTPError as exc:
+        status = exc.code
+        raw = exc.read()
+    except (urllib.error.URLError, OSError) as exc:
         raise RuntimeError(f"Could not reach Cloudflare Workers AI: {exc}") from exc
 
     try:
-        data = response.json()
+        data = json.loads(raw.decode("utf-8"))
     except ValueError:
         raise RuntimeError(
-            f"Cloudflare returned non-JSON (HTTP {response.status_code}): "
-            f"{response.text[:300]}"
+            f"Cloudflare returned non-JSON (HTTP {status}): "
+            f"{raw.decode('utf-8', 'replace')[:300]}"
         )
 
-    if not response.ok or data.get("success") is False:
+    if not (200 <= status < 300) or data.get("success") is False:
         raise RuntimeError(
-            f"Cloudflare error (HTTP {response.status_code}): "
+            f"Cloudflare error (HTTP {status}): "
             f"{json.dumps(data.get('errors', data))[:300]}"
         )
 
