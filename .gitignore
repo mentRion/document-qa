@@ -11,5 +11,3 @@ data/store.json
 data/chroma/*
 !data/chroma/.gitkeep
 
-# Vercel
-.vercel/

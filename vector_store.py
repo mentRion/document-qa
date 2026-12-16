@@ -1,11 +1,10 @@
-"""Vector store for the Vercel deployment.
+"""Vector store for Document Q&A.
 
 Embeddings are generated on Cloudflare Workers AI (CF_EMBEDDING_MODEL).
 All chunks plus their vectors are kept as one JSON snapshot:
 
-- In Vercel Blob when BLOB_READ_WRITE_TOKEN is set.
-- In a local file (data/store.json) otherwise, so local development
-  works without any extra setup.
+- In a local file (data/store.json) by default.
+- In Vercel Blob when BLOB_READ_WRITE_TOKEN is set (optional).
 
 This module uses only the Python standard library plus the packages
 listed in requirements.txt. Cloudflare and Vercel Blob are called over
